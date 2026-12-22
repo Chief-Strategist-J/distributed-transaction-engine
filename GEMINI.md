@@ -29,12 +29,9 @@ Before reading any rules or executing lifecycle commands, you MUST resolve `$POL
    POLICY_ROOT=$(find . .. ../.. ~/.local/share /home/btpl-lap-22/live/System-Architect -maxdepth 3 -type f -path "*/policy-orchestrator/src/api/cli/main.py" 2>/dev/null | head -n 1 | sed 's|/policy-orchestrator/src/api/cli/main.py||')
    ```
 
-3. **Auto-Clone Fallback**:
-   If the signature files are not found in any local or parent tree:
-   ```bash
-   git clone https://github.com/Scaibu/llm-obs-policies.git ~/.local/share/llm-obs-policies
-   POLICY_ROOT="$HOME/.local/share/llm-obs-policies"
-   ```
+3. **No-Clone Hard Stop (Strict User Permission Required)**:
+   - If the signature files are not found in any local or parent tree, you are STRICTLY FORBIDDEN from cloning any repository automatically.
+   - Halt execution immediately, report that `$POLICY_ROOT` was not found, and request explicit user permission before attempting `git clone`.
 
 4. **Execution Enforcement**:
    - All rule reads in Section 1.1 & Section 6 MUST resolve against:
@@ -210,3 +207,20 @@ Before implementing or modifying code, you MUST look up your active feature cate
 | Infra Config 6 Dirs | 232 symbols | `analyze(operation:"communities", id:"community-367")` |
 
 <!-- gortex:communities:end -->
+
+## Mandatory: no hardcoded values, no fake or in-memory adapters
+
+- Never write hardcoded strings, numbers, URLs, ports, limits or timeouts in code. Read them from config, constants files or the contracts, and ask the owner when a value has no source.
+- Never write in-memory, fake, stub or mock adapters or repositories in production code. Adapters talk to the real backing system (Postgres, NATS, Kubernetes, Docker, cloud APIs). If one already exists, delete it first. No fakes anywhere, tests included: every test uses the real database, broker and APIs.
+- Contract order when rules conflict: integration, then data, then API, then domain. The harmonization contract settles any conflict between them.
+
+## Trigger: `deploy agent`
+
+Whenever the user says `"deploy agent"`, OR whenever you internally spawn, invoke, or delegate work to any subagent or swarm worker in any repository:
+1. **Mandatory Read Gate:** Read `../llm-obs-policies/rules/contracts/agent-contract/v1.0-decomposition-contract/v1.0-decomposition-contract.md` and `v1.0-part-ix-multi-agent-delegation-and-handoff.md` before invoking any subagent or swarm worker.
+2. **Decompose First:** Break the task into explicit sub-problems with typed interfaces, dependency order, and verification criteria per `v1.0-part-iv-interfaces-between-sub-problems.md` and `v1.0-part-vi-solving-and-verifying-each-piece.md` before calling `invoke_subagent` or `swarm`.
+3. **Attest:** State the decomposition graph and handoff contracts before spawning agents.
+
+## Contracts (mandatory)
+
+Before any change, read `AGENTS.md` in this folder and run the gates in its "Contracts by task" section using `../llm-obs-policies/rules/contracts/contracts-by-task/TASKS.md` (and `build-api-endpoint.md` for `TASK-03` endpoints).
